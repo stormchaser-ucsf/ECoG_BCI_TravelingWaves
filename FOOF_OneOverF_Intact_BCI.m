@@ -226,7 +226,7 @@ close all
 d1 = designfilt('bandpassiir','FilterOrder',4, ...
     'HalfPowerFrequency1',13,'HalfPowerFrequency2',30, ...
     'SampleRate',1e3); % center freq is 8.5
-subj='B3';
+subj='B1';
 
 
 if strcmp(subj,'B3')

@@ -182,14 +182,14 @@ session_data(10).AM_PM = {'am','am','am','am','am','am',...
 %filepath = 'F:\DATA\ecog data\ECoG BCI\GangulyServer\Multistate B3\20230511\HandImagined';
 %filepath = 'F:\DATA\ecog data\ECoG BCI\GangulyServer\Multistate B3\20230518\HandOnline';
 %filepath = '/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B3/20230223/Robot3DArrow';
-filepath = '/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B3/20230518/HandOnline';
+%filepath = '/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B3/20230518/HandOnline';
 %filepath = '/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B3/20231011/HandOnline';
 
 %filepath='/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B6/REAL_MOVEMENT_DATA/ObjectGraspImagined/';
 %filepath='/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B6/20250917/Robot3DArrow/';
 %filepath='/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B6/20250703/Robot3DArrow/';
 
-%filepath='/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate clicker/20240712/Robot3DArrow/';
+filepath='/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate clicker/20240712/Robot3DArrow/';
 
 
 load('ECOG_Grid_8596_000067_B3.mat')
@@ -203,7 +203,7 @@ for i=1:length(files)
     end
 end
 files=files1;
-%files=files(1:100);
+files=files(1:100);
 
 bpFilt = designfilt('bandpassiir','FilterOrder',4, ...
     'HalfPowerFrequency1',8,'HalfPowerFrequency2',10, ...
