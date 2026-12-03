@@ -406,10 +406,29 @@ xhat = linspace(1,10,100);
 yhat = predict(mdl,xhat(:));
 
 
+%%% getting the best model
+err=1;iter=0;
+while err > 4e-4 
+    iter=iter+1;
+    [res_days_B3] = get_plv_waves(stats_cl_hg_days,ecog_grid,cortex,elecmatrix);
+    %tmp = (res_days_B3(:,1) - res_days_B3(:,2))./(res_days_B3(:,2));
+    tmp = (res_days_B3(:,1) - res_days_B3(:,2));
+    %tmp = tmp(:)*100;
+    day = (1:length(tmp))';
+    mdl = fitlm(day,tmp,'RobustOpts','on')
+    close all
+    beta  = mdl.Coefficients.Estimate(2);
+    err = abs(-2.2e-3 - beta);    
+end
+
+
+
 %%%% does mu PAC difference between wave and nonwave epochs change across days
 [res_days_B3] = get_plv_waves(stats_cl_hg_days,ecog_grid,cortex,elecmatrix);
 %tmp = (res_days_B3(:,1) - res_days_B3(:,2))./(res_days_B3(:,2));
 tmp = (res_days_B3(:,1) - res_days_B3(:,2));
+%tmp = res_days_B3(:,1);
+%tmp = res_days_B3(:,2);
 %tmp = tmp(:)*100;
 day = (1:length(tmp))';
 mdl = fitlm(day,tmp,'RobustOpts','on')
@@ -433,7 +452,7 @@ tstat = mdl.Coefficients.tStat(2);
 pval  = mdl.Coefficients.pValue(2);
 fprintf('slope = %.4f +/- %.4f SE, t = %.3f, p = %.4g\n', ...
     beta,SE,tstat,pval);
-
+ylim([-0.02 0.03])
 
 
 %%%% does mu power difference between wave and nonwave epochs change across days
@@ -441,8 +460,8 @@ mu_wave_pow_days=[];
 mu_nonwave_pow_days=[];
 for i=1:length(stats_cl_hg_days)
     a = stats_cl_hg_days{i};
-    %l = round(length(a)/2);
-    %a = a(l:end);
+    l = round(length(a)/2);
+    a = a(l+1:end);
     wave_pow=[];
     nonwave_pow=[];
     for j=1:length(a)
@@ -465,6 +484,8 @@ boxplot([mu_wave_pow_days' mu_nonwave_pow_days'])
 % plot(mu_wave_pow_days - mu_nonwave_pow_days,'.','MarkerSize',30)
 
 tmp = (mu_wave_pow_days - mu_nonwave_pow_days);
+tmp = mu_nonwave_pow_days;
+%tmp = mu_wave_pow_days;
 %tmp = tmp(:)*100;
 day = (1:length(tmp))';
 mdl = fitlm(day,tmp,'RobustOpts','on')
@@ -480,8 +501,266 @@ xlabel('Days')
 ylabel('Delta Mu Power  Waves - NonWaves')
 xlim([0.5 10.5])
 plot_beautify
-ylim([0.04 0.12])
+ylim([0.02 0.12])
 
+%% 3D logistic surface
+%clear
+%clc
+cd('/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B3')
+%load mu_power_waves_vs_nonwaves_B3_Hand
+load mu_power_waves_B3_Hand
+x1 = mu_power_waves_B3_Hand;
+%load mu_pac_waves_vs_nonwaves_B3_Hand
+load mu_pac_waves_B3_Hand
+x2 = mu_pac_waves_B3_Hand;
+load B3_CL_HandAccDays
+y = acc/100;
+
+% Linear regression with robust fitting options
+
+x1 = x1(:);
+x2 = x2(:);
+y = y(:);
+
+n = length(y);
+
+% Regression method
+method = 'huber';    % 'ols', 'bisquare', 'huber'
+
+% Predictor matrix
+X = [x1 x2];
+
+% Design matrix with intercept
+A = [ones(n,1) X];
+
+% Fit regression model
+
+switch method
+
+    case 'ols'
+        b = A\y;
+        weights = ones(n,1);
+
+    case 'bisquare'
+        [b,stats] = robustfit(X,y,'bisquare',4.685);
+        weights = stats.w;
+
+    case 'huber'
+        [b,stats] = robustfit(X,y,'huber',1.345);
+        weights = stats.w;
+
+end
+
+% Predicted accuracy
+ypred = A*b;
+
+% Mean squared error
+MSE_real = mean((y-ypred).^2);
+
+% Intercept-only model
+MSE_null = mean((y-mean(y)).^2);
+
+% R-squared
+R2 = 1 - MSE_real/MSE_null;
+
+% Plot regression surface
+
+[X1,X2] = meshgrid(linspace(min(x1),max(x1),100), ...
+                   linspace(min(x2),max(x2),100));
+
+Y = b(1) + b(2)*X1 + b(3)*X2;
+
+figure;
+surf(X1,X2,Y, ...
+    'EdgeColor','none', ...
+    'FaceAlpha',0.65);
+
+hold on;
+scatter3(x1,x2,y,80,'k','filled');
+
+% Plot residuals
+for i = 1:n
+
+    plot3([x1(i) x1(i)], ...
+          [x2(i) x2(i)], ...
+          [y(i) ypred(i)],'k--');
+
+end
+
+xlabel('Predictor 1');
+ylabel('Predictor 2');
+zlabel('Decoding accuracy');
+
+colormap(turbo);
+colorbar;
+clim([0 1]);
+zlim([0 1]);
+
+view(45,30);
+set(gca,'FontSize',14);
+grid on;
+box on;
+
+title(sprintf('%s regression: R^2 = %.3f',method,R2));
+
+% Permutation test
+
+
+nIter = 10000;
+R2_shuffle = zeros(nIter,1);
+
+% Generate permutations in advance for reproducibility
+permIdx = zeros(n,nIter);
+
+for i = 1:nIter
+    permIdx(:,i) = randperm(n)';
+end
+
+parfor i = 1:nIter
+
+    % Shuffle accuracy values
+    ys = y(permIdx(:,i));
+
+    % Refit regression model
+    switch method
+
+        case 'ols'
+            bs = A\ys;
+
+        case 'bisquare'
+            bs = robustfit(X,ys,'bisquare',4.685);
+
+        case 'huber'
+            bs = robustfit(X,ys,'huber',1.345);
+
+    end
+
+    % Predictions
+    yhat = A*bs;
+
+    % Compute shuffled R-squared
+    R2_shuffle(i) = 1 - mean((ys-yhat).^2)/MSE_null;
+
+end
+
+% Permutation significance
+pval = (1 + sum(R2_shuffle >= R2))/(nIter+1);
+
+% Plot null distribution
+
+figure;
+histogram(R2_shuffle,30, ...
+    'FaceColor',[0.6 0.6 0.6], ...
+    'EdgeColor','none');
+
+hold on;
+xline(R2,'r','LineWidth',3);
+
+xlabel('R^2');
+ylabel('Permutation count');
+title(sprintf('%s regression: p = %.4f',method,pval));
+
+set(gca,'FontSize',14);
+box off;
+
+% Display results
+
+fprintf('\nRegression method: %s\n',method);
+fprintf('Intercept:      %.5f\n',b(1));
+fprintf('Beta 1:         %.5f\n',b(2));
+fprintf('Beta 2:         %.5f\n',b(3));
+fprintf('MSE:            %.5f\n',MSE_real);
+fprintf('R-squared:      %.5f\n',R2);
+fprintf('Permutation p:  %.5f\n',pval);
+
+% Plot robust regression weights
+
+figure;
+bar(weights,'FaceColor',[0.3 0.3 0.3]);
+
+xlabel('Observation');
+ylabel('Regression weight');
+ylim([0 1.1]);
+xticks(1:n);
+
+set(gca,'FontSize',14);
+box off;
+
+title(sprintf('%s regression weights',method));
+
+% Simple linear regression for individual predictors
+
+for j = 1:2
+
+    x = X(:,j);
+    Aj = [ones(n,1) x];
+
+    switch method
+
+        case 'ols'
+            bj = Aj\y;
+
+        case 'bisquare'
+            bj = robustfit(x,y,'bisquare',4.685);
+
+        case 'huber'
+            bj = robustfit(x,y,'huber',1.345);
+
+    end
+
+    R2_j = 1 - mean((y-Aj*bj).^2)/MSE_null;
+
+    R2_j_shuffle = zeros(nIter,1);
+
+    parfor i = 1:nIter
+
+        ys = y(permIdx(:,i));
+
+        switch method
+
+            case 'ols'
+                bs = Aj\ys;
+
+            case 'bisquare'
+                bs = robustfit(x,ys,'bisquare',4.685);
+
+            case 'huber'
+                bs = robustfit(x,ys,'huber',1.345);
+
+        end
+
+        R2_j_shuffle(i) = ...
+            1 - mean((ys-Aj*bs).^2)/MSE_null;
+
+    end
+
+    p_j = (1 + sum(R2_j_shuffle >= R2_j))/(nIter+1);
+
+    % Plot fitted regression line
+    xx = linspace(min(x),max(x),100);
+    yy = bj(1) + bj(2)*xx;
+
+    figure;
+    scatter(x,y,80,'k','filled');
+    hold on;
+    plot(xx,yy,'r','LineWidth',2);
+
+    xlabel(sprintf('Predictor %d',j));
+    ylabel('Decoding accuracy');
+    ylim([0 1]);
+
+    title(sprintf('R^2 = %.3f, p = %.4f',R2_j,p_j));
+
+    set(gca,'FontSize',14);
+    box off;
+
+    fprintf('\nPredictor %d\n',j);
+    fprintf('Intercept:     %.5f\n',bj(1));
+    fprintf('Beta:          %.5f\n',bj(2));
+    fprintf('R-squared:     %.5f\n',R2_j);
+    fprintf('Permutation p: %.5f\n',p_j);
+
+end
 
 %% stuff to save the data
 

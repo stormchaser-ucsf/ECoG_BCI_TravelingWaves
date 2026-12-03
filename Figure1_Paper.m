@@ -1385,7 +1385,7 @@ title('MDS class locations with 95% day-to-day ellipses');
 axis equal;
 grid on;
 
-%%
+%% (MAIN MAIN PLOTTING FOR PAPER)
 
 load B3_Hand_Res_ForPaper
 
