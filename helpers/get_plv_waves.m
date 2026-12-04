@@ -173,7 +173,7 @@ for days=1:length(stats_cl_hg_days)
 
     
 
-    res_days(days,:) = [median(wave_plv) median(nonwave_plv)];
+    res_days(days,:) = [mean(wave_plv) mean(nonwave_plv)];
     res_days_map(days,:,1) = wave_plv;
     res_days_map(days,:,2) = nonwave_plv;
 end

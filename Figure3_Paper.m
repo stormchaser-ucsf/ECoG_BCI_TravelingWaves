@@ -454,14 +454,51 @@ fprintf('slope = %.4f +/- %.4f SE, t = %.3f, p = %.4g\n', ...
     beta,SE,tstat,pval);
 ylim([-0.02 0.03])
 
+% plotting slopes individually
+tmp = (res_days_B3(:,1));
+mdl_wave = fitlm(day,tmp,'RobustOpts','on');
+yhat_wave = predict(mdl_wave,xhat(:));
+tmp1 = (res_days_B3(:,2));
+mdl_nonwave = fitlm(day,tmp1,'RobustOpts','on');
+yhat_nonwave = predict(mdl_nonwave,xhat(:));
+figure;hold on
+plot(xhat,yhat_wave,'b','LineWidth',1);
+plot(xhat,yhat_nonwave,'r','LineWidth',1);
+plot(tmp,'.b','MarkerSize',30)
+plot(tmp1,'.r','MarkerSize',30)
+xticks(1:10)
+xlabel('Days')
+ylabel('Delta Mu-hG PAC Waves - NonWaves')
+xlim([0.5 10.5])
+legend({'Wave','Nonwave','Wave','Nonwave'})
+plot_beautify
+
+% are the slopes different?
+stat = abs(mdl_wave.Coefficients.Estimate(2) - mdl_nonwave.Coefficients.Estimate(2));
+boot=[];
+ydata = res_days_B3(:);
+l = length(day);
+parfor iter = 1:1000
+    ytmp = ydata(randperm(numel(ydata)));
+    tmpb1 = ytmp(1:l);
+    tmpb2 = ytmp(l+1:end);
+    mdlb1 = fitlm(day,tmpb1,'RobustOpts','on');
+    mdlb2 = fitlm(day,tmpb2,'RobustOpts','on');
+    boot(iter) = ...
+        abs(mdlb1.Coefficients.Estimate(2) - mdlb2.Coefficients.Estimate(2));
+end
+figure;
+hist(boot)
+vline(stat)
+
 
 %%%% does mu power difference between wave and nonwave epochs change across days
 mu_wave_pow_days=[];
 mu_nonwave_pow_days=[];
 for i=1:length(stats_cl_hg_days)
     a = stats_cl_hg_days{i};
-    l = round(length(a)/2);
-    a = a(l+1:end);
+    % l = round(length(a)/2);
+    % a = a(l+1:end);
     wave_pow=[];
     nonwave_pow=[];
     for j=1:length(a)
@@ -484,7 +521,7 @@ boxplot([mu_wave_pow_days' mu_nonwave_pow_days'])
 % plot(mu_wave_pow_days - mu_nonwave_pow_days,'.','MarkerSize',30)
 
 tmp = (mu_wave_pow_days - mu_nonwave_pow_days);
-tmp = mu_nonwave_pow_days;
+%tmp = mu_nonwave_pow_days;
 %tmp = mu_wave_pow_days;
 %tmp = tmp(:)*100;
 day = (1:length(tmp))';
@@ -502,6 +539,45 @@ ylabel('Delta Mu Power  Waves - NonWaves')
 xlim([0.5 10.5])
 plot_beautify
 ylim([0.02 0.12])
+
+% plotting slopes individually
+tmp = (mu_wave_pow_days);
+mdl_wave = fitlm(day,tmp,'RobustOpts','on');
+yhat_wave = predict(mdl_wave,xhat(:));
+tmp1 = (mu_nonwave_pow_days);
+mdl_nonwave = fitlm(day,tmp1,'RobustOpts','on');
+yhat_nonwave = predict(mdl_nonwave,xhat(:));
+figure;hold on
+plot(xhat,yhat_wave,'b','LineWidth',1);
+plot(xhat,yhat_nonwave,'r','LineWidth',1);
+plot(tmp,'.b','MarkerSize',30)
+plot(tmp1,'.r','MarkerSize',30)
+xticks(1:10)
+xlabel('Days')
+ylabel('Delta Mu-hG PAC Waves - NonWaves')
+xlim([0.5 10.5])
+legend({'Wave','Nonwave','Wave','Nonwave'})
+plot_beautify
+
+
+% doing stats to infer the interaction effect
+n=length(day);
+Day = [(1:n)'; (1:n)'];
+WaveState = categorical([zeros(n,1); ones(n,1)], ...
+    [0 1], {'NonWave','Wave'});
+DayID = categorical(Day);
+MuPower = [mu_nonwave_pow_days(:); mu_wave_pow_days(:)];
+MuPAC = [res_days_B3(:,2); res_days_B3(:,1)];
+tbl = table(Day, WaveState, DayID, MuPower, MuPAC);
+
+tbl.Day = tbl.Day - 1;
+lme_power = fitlme(tbl, ...
+    'MuPower ~ Day * WaveState + (1|DayID)');
+lme_pac = fitlme(tbl, ...
+    'MuPAC ~ Day * WaveState + (1|DayID)');
+
+disp(lme_power.Coefficients)
+disp(lme_pac.Coefficients)
 
 %% 3D logistic surface
 %clear
