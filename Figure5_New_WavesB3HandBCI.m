@@ -341,7 +341,7 @@ xlim([0.5 length(tmp)+0.5])
 plot_beautify
 ylim([0.02 0.12])
 
-
+save res_days_B3_WavesNonWaves_Pow_ChangesAcrossDays res_days_B3_pow -v7.3
 
 % does hG decoding information over m1 and pmd channels increase more
 % across-days during nonwave as compared to wave
