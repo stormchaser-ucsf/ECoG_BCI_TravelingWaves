@@ -183,6 +183,21 @@ xticklabels({'Waves','Nonwaves'})
 ylabel('Mu-hG PAC')
 plot_beautify
 
+% plot regression lines and interaction effect
+[mdl1,mdl2]=plot_B3Hand_BCI_wave_nonwave_interaction(res_days_B3);
+n = size(res_days_B3,1);
+Day = [(1:n)'; (1:n)'];
+WaveState = categorical([zeros(n,1); ones(n,1)], ...
+    [0 1], {'NonWave','Wave'});
+DayID = categorical(Day);
+PAC = [res_days_B3(:,2); res_days_B3(:,1)];
+tbl = table(Day, WaveState, DayID, PAC);
+%tbl.Day = tbl.Day - 1;
+lme = fitlme(tbl, 'PAC ~ Day * WaveState + (1|DayID)')
+disp(anova(lme))
+disp(lme.Coefficients)
+
+
 %tmp = (res_days_B3(:,1) - res_days_B3(:,2))./(res_days_B3(:,2));
 tmp = (res_days_B3(:,1) - res_days_B3(:,2));
 %tmp = tmp(:)*100;
@@ -221,16 +236,47 @@ for i=1:length(stats_cl_hg_days)
     wave_pow=[];
     nonwave_pow=[];
     for j=1:length(a)
-        tmp = abs(cell2mat(a(j).mu_wave'));
-        wave_pow = [wave_pow mean(tmp(:))];
 
-        tmp = abs(cell2mat(a(j).mu_nonwave'));
-        nonwave_pow = [nonwave_pow mean(tmp(:))];
+        % no duration matchhing
+        % tmp = abs(cell2mat(a(j).mu_wave'));
+        % wave_pow = [wave_pow mean(tmp(:))];
+        % 
+        % tmp = abs(cell2mat(a(j).mu_nonwave'));
+        % nonwave_pow = [nonwave_pow mean(tmp(:))];
+
+        % duration matching
+        tmp1 = abs(cell2mat(a(j).mu_wave'));
+        tmp2 = abs(cell2mat(a(j).mu_nonwave'));
+        if size(tmp1,1) > size(tmp2,1)
+            nonwave_pow = [nonwave_pow mean(tmp2(:))];
+            l = size(tmp2,1);
+            x=[];
+            parfor k=1:500
+                xx = randperm(size(tmp1,1),l);
+                xx = tmp1(xx,:);
+                x(k) = mean(xx(:));
+            end
+            wave_pow = [wave_pow mean(x)];
+
+        elseif  size(tmp1,1) < size(tmp2,1)
+            wave_pow = [wave_pow mean(tmp1(:))];
+            l = size(tmp1,1);
+            x=[];
+            parfor k=1:500
+                xx = randperm(size(tmp2,1),l);
+                xx = tmp2(xx,:);
+                x(k) = mean(xx(:));
+            end
+            nonwave_pow = [nonwave_pow mean(x)];
+
+        elseif  size(tmp1,1) == size(tmp2,1)
+            wave_pow = [wave_pow mean(tmp1(:))];
+            nonwave_pow = [nonwave_pow mean(tmp2(:))];
+
+        end
     end
-
     mu_wave_pow_days(i) = median(wave_pow);
     mu_nonwave_pow_days(i) = median(nonwave_pow);
-
 end
 
 figure;
@@ -241,7 +287,38 @@ ylabel('Mu Power (z)')
 plot_beautify
 [p,h,stats] = signrank(mu_wave_pow_days,mu_nonwave_pow_days,'method','approximate');
 
+% plot regression lines and interaction effect
+res_days_B3_pow = [mu_wave_pow_days' mu_nonwave_pow_days'];
+[mdl1,mdl2]=plot_B3Hand_BCI_wave_nonwave_interaction(res_days_B3_pow);
+n = size(res_days_B3_pow,1);
+Day = [(1:n)'; (1:n)'];
+WaveState = categorical([zeros(n,1); ones(n,1)], ...
+    [0 1], {'NonWave','Wave'});
+DayID = categorical(Day);
+PAC = [res_days_B3_pow(:,2); res_days_B3_pow(:,1)];
+tbl = table(Day, WaveState, DayID, PAC);
+%tbl.Day = tbl.Day - 1;
+lme = fitlme(tbl, 'PAC ~ Day * WaveState + (1|DayID)');
+disp(anova(lme))
+%disp(lme.Coefficients)
 
+%tmp = (res_days_B3(:,1) - res_days_B3(:,2))./(res_days_B3(:,2));
+tmp = (res_days_B3_pow(:,1) - res_days_B3_pow(:,2));
+%tmp = tmp(:)*100;
+day = (1:length(tmp))';
+mdl = fitlm(day,tmp,'RobustOpts','on')
+bhat = mdl.Coefficients.Estimate;
+xhat = linspace(1,length(tmp),100);
+yhat = predict(mdl,xhat(:));
+figure;plot(tmp,'.','MarkerSize',30)
+hold on
+plot(xhat,yhat,'k','LineWidth',1);
+xticks(1:length(tmp))
+xlabel('Days')
+ylabel('Delta Mu Power  Waves - NonWaves')
+xlim([0.5 length(tmp)+0.5])
+plot_beautify
+ylim([.02 .12])
 % 
 % figure;
 % plot(mu_wave_pow_days - mu_nonwave_pow_days,'.','MarkerSize',30)

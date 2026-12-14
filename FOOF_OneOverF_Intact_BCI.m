@@ -562,8 +562,8 @@ for i=1:length(trial_timings)
     alp_ep(:,:,i) = alp(logical(index),:);
 
     % only during the go period or hold period for 1/f
-    st = trial_timings(i).movement.cue(3).time; %anin
-    %stp = trial_timings(i).movement.cue(2).time; %anin
+    st = trial_timings(i).movement.cue(2).time; %anin
+    %stp = trial_timings(i).movement.cue(3).time; %anin
     stp=st+3; % duration
     index = (lfp_time >= st) .* (lfp_time<=stp);
     data = lfp(logical(index),:);
@@ -1627,8 +1627,8 @@ for i=1:length(trial_timings)
 
     % only during the go period or hold period for 1/f
     st = trial_timings(i).movement.cue(2).time; %anin
-    stp = trial_timings(i).movement.cue(3).time; %anin
-    %stp=st+3; % duration
+    %stp = trial_timings(i).movement.cue(3).time; %anin
+    stp=st+3; % duration
     index = (lfp_time >= st) .* (lfp_time<=stp);
     data = lfp(logical(index),:);
     lfp_epochs{i} = data;
@@ -2215,7 +2215,7 @@ hGFilt = designfilt('bandpassiir','FilterOrder',4, ...
     'HalfPowerFrequency1',70,'HalfPowerFrequency2',150, ...
     'SampleRate',Fs);
 
-% mu 
+% mu 6 or 13 
 bpFilt = designfilt('bandpassiir','FilterOrder',4, ...
     'HalfPowerFrequency1',4.5,'HalfPowerFrequency2',7.5, ...
     'SampleRate',Fs);
