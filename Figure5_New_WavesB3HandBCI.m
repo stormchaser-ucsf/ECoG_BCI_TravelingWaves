@@ -384,11 +384,11 @@ end
 %% PLOTTING AS SVG
 
 
-cd('C:\Users\nikic\Documents\Ganguly lab\ECoG BCI\BCI_Paper_Waves_Hand\Paper_text\Figures_New_v2\Figure5\')
+cd('C:\Users\nikic\Documents\Ganguly lab\ECoG BCI\BCI_Paper_Waves_Hand\Paper_text\Figures_New_v3\Figure4')
 
 % svg
 set(gcf,'PaperPositionMode','auto');
-print(gcf,'B3_Hand_Delta_MuPower_WavesVsNonwaves_Regression_v2.svg','-dsvg','-painters','-r300');
+print(gcf,'B3_Hand_Delta_Wave_NonWave_MuPow.svg','-dsvg','-painters','-r300');
     
 % png
 set(gcf,'PaperPositionMode','auto');
