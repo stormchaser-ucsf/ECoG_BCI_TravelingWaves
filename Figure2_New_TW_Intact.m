@@ -47,7 +47,7 @@ hold on
 col={'r','b','k'};
 xmin = min(cell2mat(tmp));
 xmax = max(cell2mat(tmp));
-data=NaN(30,3);;
+data=NaN(30,3);
 for i=1:3
     x = tmp{i};   
     xi = linspace(xmin,xmax,200);
