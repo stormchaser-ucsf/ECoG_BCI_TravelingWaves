@@ -1306,7 +1306,7 @@ cd('C:\Users\nikic\Documents\Ganguly lab\ECoG BCI\BCI_Paper_Waves_Hand\Paper_tex
 
 % svg
 set(gcf,'PaperPositionMode','auto');
-print(gcf,'PMd_Channels_grid.svg','-dsvg','-painters','-r300');
+print(gcf,'WaveDuration_Stats_B3Hand.svg','-dsvg','-painters','-r300');
 
 % png
 set(gcf,'PaperPositionMode','auto');
