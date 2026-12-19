@@ -105,6 +105,13 @@ vline(stat*20/1e3)
 
 save wave_duration_stats_B3_Hand stat boot -v7.3
 
+figure;hist((boot*20/1e3))
+vline((stat*20/1e3),'r')
+xlim([200 700])
+plot_beautify
+xlabel('Duration (s)')
+ylabel('Count')
+
 
 %% B3 Arrow
 

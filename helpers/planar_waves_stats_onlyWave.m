@@ -197,15 +197,15 @@ for ii=1:length(files)
 
         %%%%% STABILITY AND WAVE DETECTION 
         % look 300 after start of state 2
-        stab1 = zscore(stab(15:end));
-        [out,st,stp] = wave_stability_detect(stab1);
-        st = st+14;
-        stp = stp+14;
+        % stab1 = zscore(stab(15:end));
+        % [out,st,stp] = wave_stability_detect(stab1);
+        % st = st+14;
+        % stp = stp+14;
 
-        % stab = zscore(stab(100:end)); % 100:end for B3 HAND
-        % [out,st,stp] = wave_stability_detect(stab);
-        % st=st+99;%for b3 hand
-        % stp=stp+99;%for b3 hand
+        stab = zscore(stab(100:end)); % 100:end for B3 HAND
+        [out,st,stp] = wave_stability_detect(stab,0,3);
+        st=st+99;%for b3 hand
+        stp=stp+99;%for b3 hand
 
         hold_mu_len = [hold_mu_len sum(out)];
         hold_mu{kk} = df;
