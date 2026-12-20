@@ -85,12 +85,13 @@ for days=1:length(folders)-1 %if B1-> it is -1
     for ii=1:length(online_idx)
         online_folderpath = fullfile(folderpath, D(online_idx(ii)).name,'BCI_Fixed');
         files = [findfiles('mat',online_folderpath)'];
-        if rem(length(files),9) == 0
-            [acc,acc1,bino_pdf] = accuracy_online_data_9DOF(files);
-        else
-            [acc,acc1,bino_pdf] = accuracy_online_data(files);
-        end
+        % if rem(length(files),9) == 0
+        %     [acc,acc1,bino_pdf] = accuracy_online_data_9DOF(files);
+        % else
+        %     [acc,acc1,bino_pdf] = accuracy_online_data(files);
+        % end
         %acc = acc(1:7,1:7);
+        [acc,acc1,bino_pdf] = accuracy_online_data(files);
         acc_folders(ii) = mean(diag(acc));
         bino_pdf_folders(ii) = bino_pdf.pval;
         confusion_mat(ii,:,:) = acc(1:7,1:7);
@@ -154,7 +155,7 @@ for days=1:len_days
     batch_idx = find(folders_batch==1);
     batch_idx1 = find(folders_batch1==1);
     online_idx=[online_idx batch_idx batch_idx1];
-    batch_idx = [batch_idx batch_idx1];
+    batch_idx = [batch_idx batch_idx1];    
     %online_idx=[online_idx batch_idx batch_idx1];
     %online_idx = [batch_idx batch_idx1];
 
@@ -167,11 +168,12 @@ for days=1:len_days
         %cd(folderpath)
         files = [findfiles('mat',folderpath)'];
 
-        if rem(length(files),9) == 0
-            [acc,acc1,bino_pdf] = accuracy_online_data_9DOF(files);
-        else
-            [acc,acc1,bino_pdf] = accuracy_online_data(files);
-        end
+       % if rem(length(files),9) == 0
+        %     [acc,acc1,bino_pdf] = accuracy_online_data_9DOF(files);
+        % else
+        %     [acc,acc1,bino_pdf] = accuracy_online_data(files);
+        % end
+        [acc,acc1,bino_pdf] = accuracy_online_data(files);
         acc_folders(ii) = mean(diag(acc));
         bino_pdf_folders(ii) = bino_pdf.pval;
         confusion_mat(ii,:,:) = acc;
@@ -251,11 +253,12 @@ for days=1:length(folders)-1
     for ii=1:length(online_idx)
         online_folderpath = fullfile(folderpath, D(online_idx(ii)).name,'BCI_Fixed');
         files = [findfiles('mat',online_folderpath)'];
-        if rem(length(files),9) == 0
-            [acc,acc1,bino_pdf] = accuracy_online_data_9DOF(files);
-        else
-            [acc,acc1,bino_pdf] = accuracy_online_data(files);
-        end
+        % if rem(length(files),9) == 0
+        %     [acc,acc1,bino_pdf] = accuracy_online_data_9DOF(files);
+        % else
+        %     [acc,acc1,bino_pdf] = accuracy_online_data(files);
+        % end
+        [acc,acc1,bino_pdf] = accuracy_online_data(files);
         %acc = acc(1:7,1:7);
         acc_folders(ii) = mean(diag(acc));
         bino_pdf_folders(ii) = bino_pdf.pval;
@@ -294,10 +297,10 @@ ab = sort(bootstrp(1000,@mean,num_trials_B6));
 
 cd('/home/user/Documents/Repositories/ECoG_BCI_TravelingWaves')
 %arrow_decoding_results_waves
-save arrow_decoding_results_waves_new b1_acc b3_acc b6_acc b1_conf_matrix...
+save arrow_decoding_results_waves_new_Only7DoF b1_acc b3_acc b6_acc b1_conf_matrix...
     b3_conf_matrix b6_conf_matrix -v7.3
 
-b6_acc = b6_acc(1:end-1);
+%b6_acc = b6_acc(1:end-1);
 %%% plot acc across days with lme regression
 figure;
 hold on
@@ -380,7 +383,7 @@ end
 x=(1:1) + 0.1*randn(length(m22),1);
 h=scatter(x,[m22],70,'filled');
 for i=1:1
-    h(i).MarkerFaceColor = 'k';
+    h(i).MarkerFaceColor = 'r';
     h(i).MarkerFaceAlpha = 0.3;
 end
 
@@ -388,7 +391,7 @@ end
 x=(1:1) + 0.1*randn(length(m33),1);
 h=scatter(x,[m33],70,'filled');
 for i=1:1
-    h(i).MarkerFaceColor = 'r';
+    h(i).MarkerFaceColor = 'k';
     h(i).MarkerFaceAlpha = 0.3;
 end
 
@@ -404,7 +407,7 @@ plot_beautify
 
 mb = bootstrp(1000,@median,res);
 mb=sort(mb);
-[mb(25) median(res) mb(975)]
+[mb(25) median(res) mb(975)]*100
 
 
 % confusion matrices
@@ -418,9 +421,9 @@ set(gcf,'color','w')
 for j=1:size(acc_online,1)
     for k=1:size(acc_online,2)
         if j==k
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','w')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','w')
         else
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','k')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','k')
         end
     end
 end
@@ -446,9 +449,9 @@ set(gcf,'color','w')
 for j=1:size(acc_online,1)
     for k=1:size(acc_online,2)
         if j==k
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','w')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','w')
         else
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','k')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','k')
         end
     end
 end
@@ -472,9 +475,9 @@ set(gcf,'color','w')
 for j=1:size(acc_online,1)
     for k=1:size(acc_online,2)
         if j==k
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','w')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','w')
         else
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','k')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','k')
         end
     end
 end
@@ -499,9 +502,9 @@ set(gcf,'color','w')
 for j=1:size(acc_online,1)
     for k=1:size(acc_online,2)
         if j==k
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','w')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','w')
         else
-            text(j-0.35,k,num2str(round(100*acc_online(k,j),1)),'Color','k')
+            text(j-0.35,k,num2str(round(100*acc_online(k,j),2)),'Color','k')
         end
     end
 end
