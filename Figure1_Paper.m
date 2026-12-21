@@ -1889,7 +1889,7 @@ ylim([40 100])
 ylabel('Decoding Accuracy')
 
 set(gcf,'PaperPositionMode','auto');
-print(gcf,'DecodingAcc_ArrowTask_AllSubj_OverDays.svg','-dsvg','-painters','-r300');
+print(gcf,'B1B3B6_Arrow_DecodingAcc_Scatter_New.svg','-dsvg','-painters','-r300');
     
 
 
