@@ -249,4 +249,67 @@ ylabel('Dominant Oscillatory Freq. (Hz)')
 save oscill_freq_B6_Arrow oscill_freq -v7.3
 
 
+%% PLOTTING ALL TOGETHER
 
+clc;clear
+if ispc
+    cd('C:\Users\nikic\Documents\GitHub\ECoG_BCI_TravelingWaves')
+    addpath(genpath(pwd))
+    addpath 'C:\Users\nikic\Documents\MATLAB'
+end
+
+b1 = load('oscill_freq_B1_Arrow.mat');b1=b1.oscill_freq;
+b3 = load('oscill_freq_B3_Arrow.mat');b3=b3.oscill_freq;
+b6 = load('oscill_freq_B6_Arrow.mat');b6=b6.oscill_freq;
+
+% as scatter plot
+res=[b1 b3 b6];
+m11 = b1;
+m22 = b3;
+m33 = b6;
+x=1:3;
+y=[mean(m11) mean(m22) mean(m33)];
+% scatter B1 and B3 and B6 individually
+figure; hold on
+h=hline(mean(res),'k');
+h.LineWidth=3;
+h.XData = [0.75 1.25];
+
+x=(1:1) + 0.15*randn(length(m11),1);
+h=scatter(x,[m11],70,'filled');
+for i=1:1
+    h(i).MarkerFaceColor = 'b';
+    h(i).MarkerFaceAlpha = 0.3;
+end
+
+x=(1:1) + 0.15*randn(length(m22),1);
+h=scatter(x,[m22],70,'filled');
+for i=1:1
+    h(i).MarkerFaceColor = 'r';
+    h(i).MarkerFaceAlpha = 0.3;
+end
+
+
+x=(1:1) + 0.15*randn(length(m33),1);
+h=scatter(x,[m33],70,'filled');
+for i=1:1
+    h(i).MarkerFaceColor = 'k';
+    h(i).MarkerFaceAlpha = 0.3;
+end
+
+ylim([7 11])
+yticks([0:1:12])
+xlim([.5 1.5])
+xticks ''
+plot_beautify
+ylabel('Frequency (Hz)')
+
+
+%% PLOTTING SVG
+
+
+cd('C:\Users\nikic\Documents\Ganguly lab\ECoG BCI\BCI_Paper_Waves_Hand\Paper_text\Figures_New_v3\FigureS7')
+
+set(gcf,'PaperPositionMode','auto');
+print(gcf,'Mu_Freq_Arrow_B1B3B6.svg','-dsvg','-painters','-r300');
+    

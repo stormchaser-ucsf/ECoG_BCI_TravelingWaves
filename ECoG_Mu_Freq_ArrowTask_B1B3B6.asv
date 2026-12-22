@@ -11,7 +11,7 @@ addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_TravelingWaves/'))
 parallel_check
 bad_ch=[108 113 118];
 len_days = min(11,length(session_data));
-parallel_check
+oscill_freq=[];
 for days=1:len_days
 
     disp(['Processing day ' num2str(days)])
@@ -159,23 +159,33 @@ ylabel('Dominant Oscillatory Freq. (Hz)')
 save oscill_freq_B3_Arrow oscill_freq -v7.3
 
 %% B1 or B6 arrow 
-subj ='B1';
 
+clc;clear
+
+subj ='B6';
 if strcmp(subj,'B1')
-root_path = '/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate clicker/';
-cd(root_path)
-%load session_data_B3_Hand
-load('ECOG_Grid_8596_000067_B3.mat')
+    root_path = '/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate clicker/';
+    cd(root_path)
+    %load session_data_B3_Hand
+    load('ECOG_Grid_8596_000067_B3.mat')
 
-folders={'20240515', '20240517', '20240614', ...
-    '20240619', '20240621', '20240626',...
-    '20240710','20240712','20240731'};
+    folders={'20240515', '20240517', '20240614', ...
+        '20240619', '20240621', '20240626',...
+        '20240710','20240712'};
 
 elseif strcmp(subj,'B6')
-
+    root_path='/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B6';
+    cd(root_path)
+    %load session_data_B3_Hand
+    load('ECOG_Grid_8596_000067_B3.mat')
+    addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_TravelingWaves/'))
+    folders = {'20250530','20250610','20250624','20250703','20250708','20250717',...
+        '20250917','20250924','20251203','20251204','20251210'};
 end
-
-for days=1:length(folders)-1 %if B1-> it is -1
+oscill_freq=[];
+bad_ch=[108 113 118];
+parallel_check
+for days=1:length(folders) %if B1-> it is -1
 
     disp(['Processing day ' num2str(days)])
 
@@ -213,7 +223,83 @@ for days=1:length(folders)-1 %if B1-> it is -1
     len = min(100,length(files));
     idx=randperm(length(files),len);
     files= files(idx);
-    osc_clus = get_osc_clus(files);
 
+    osc_clus = get_osc_clus(files,bad_ch);
 
+    f=2:40;
+    tmp=mean(osc_clus,1)/253;
+    f = f(1:29);
+    tmp=tmp(1:29);
+    [aa bb]=max(tmp);
+    oscill_freq(days) = f(bb);
 end
+
+figure;boxplot(oscill_freq)
+ylim([0 15])
+
+idx=ones(size(oscill_freq)) + randn(size(oscill_freq))*0.1;
+%figure;scatter(idx,oscill_freq,150,'filled','MarkerFaceColor','k')
+figure;scatter(idx,oscill_freq,250,'filled')
+plot_beautify
+ylim([0 15])
+xlim([.75 1.25])
+xticks ''
+ylabel('Dominant Oscillatory Freq. (Hz)')
+
+save oscill_freq_B6_Arrow oscill_freq -v7.3
+
+
+%% PLOTTING ALL TOGETHER
+
+clc;clear
+if ispc
+    cd('C:\Users\nikic\Documents\GitHub\ECoG_BCI_TravelingWaves')
+    addpath(genpath(pwd))
+end
+
+b1 = load('oscill_freq_B1_Arrow.mat');b1=b1.oscill_freq;
+b3 = load('oscill_freq_B3_Arrow.mat');b3=b3.oscill_freq;
+b6 = load('oscill_freq_B6_Arrow.mat');b1=b6.oscill_freq;
+
+% as scatter plot
+res=[b1 b3 b6];
+m11 = b1;
+m22 = b3;
+m33 = b6;
+x=1:3;
+y=[mean(m11) mean(m22) mean(m33)];
+% scatter B1 and B3 and B6 individually
+figure; hold on
+h=hline(median(res),'k');
+h.LineWidth=3;
+h.XData = [0.75 1.25];
+
+x=(1:1) + 0.1*randn(length(m11),1);
+h=scatter(x,[m11],70,'filled');
+for i=1:1
+    h(i).MarkerFaceColor = 'b';
+    h(i).MarkerFaceAlpha = 0.3;
+end
+
+x=(1:1) + 0.1*randn(length(m22),1);
+h=scatter(x,[m22],70,'filled');
+for i=1:1
+    h(i).MarkerFaceColor = 'r';
+    h(i).MarkerFaceAlpha = 0.3;
+end
+
+
+x=(1:1) + 0.1*randn(length(m33),1);
+h=scatter(x,[m33],70,'filled');
+for i=1:1
+    h(i).MarkerFaceColor = 'k';
+    h(i).MarkerFaceAlpha = 0.3;
+end
+
+ylim([5 12])
+yticks([0:1:12])
+xlim([.5 1.5])
+plot_beautify
+
+
+
