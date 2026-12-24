@@ -1299,6 +1299,54 @@ xlim([10 38])
 xticks(0:5:40)
 plot_beautify
 
+%% PLOTTING THE BCI ARROW EXPERIMENTS
+
+
+clear
+clc
+if ispc
+    addpath(genpath('C:\Users\nikic\Documents\GitHub\ECoG_BCI_TravelingWaves'))
+    cd('C:\Users\nikic\Documents\GitHub\ECoG_BCI_TravelingWaves')
+    addpath('C:\Users\nikic\Documents\MATLAB')
+    a=load('wave_duration_stats_EC210.mat');
+    b=load('wave_duration_stats_EC176.mat');
+    c=load('wave_duration_stats_EC189.mat');
+else
+    addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_TravelingWaves'))
+    a=load('/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate clicker/wave_duration_stats_B1_Arrow.mat');
+    b=load('/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B3/wave_duration_stats_B3_Arrow.mat');
+    c=load('/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B6/wave_duration_stats_B6_Arrow.mat');
+end
+
+
+figure;
+hold on
+hist(a.boot*20/1e3)
+vline(a.stat*20/1e3)
+xlabel('Time (s)')
+ylabel('Count')
+title('B1')
+xticks(0:20:800)
+plot_beautify
+figure
+hist(b.boot*20/1e3)
+vline(b.stat*20/1e3)
+xlabel('Time (s)')
+ylabel('Count')
+title('B3')
+xticks(0:20:800)
+plot_beautify
+figure
+hist(c.boot*20/1e3)
+vline(c.stat*20/1e3)
+xlabel('Time (s)')
+ylabel('Count')
+title('B6')
+xticks(0:20:800)
+plot_beautify
+
+
+
 %% SAVING TO DISK
 
 

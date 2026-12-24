@@ -23,9 +23,9 @@ for days = 1:length(stats_cl_days)
             tmp1 = stats_cl_hg(i).hg_nonwave;
             tmp1 = cell2mat(tmp1');
 
-            for j=1:size(tmp1,2)
-                tmp1(:,j) =smooth(tmp1(:,j),10);
-            end
+            % for j=1:size(tmp1,2)
+            %     tmp1(:,j) =smooth(tmp1(:,j),10);
+            % end
 
 
             if size(tmp,1) > size(tmp1,1)

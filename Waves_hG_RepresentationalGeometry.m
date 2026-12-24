@@ -54,11 +54,11 @@ elseif strcmp(subj,'B3')
     %load B3_waves_stability_hgFilterBank_PLV_AccStatsCL
     %load B3_waves_3DArrow_stability_hgFilterBank_PLV_AccStatsCL
     
-    % load B3_waves_3DArrow_stability_hgFilterBank_PLV_AccStatsCL_v2
-    % num_targets=7;
+    load B3_waves_3DArrow_stability_hgFilterBank_PLV_AccStatsCL_v2
+    num_targets=7;
 
-    load B3_waves_Hand_stability_hgFilterBank_PLV_AccStatsCL_v2_PLVDelta_New
-    num_targets=12;
+    %load B3_waves_Hand_stability_hgFilterBank_PLV_AccStatsCL_v2_PLVDelta_New
+    %num_targets=12;
 
 
 
@@ -2565,7 +2565,44 @@ boxplot(res_bin,'notch','on')
 ylim([0.45 0.625])
 signrank(res_bin(:,1),res_bin(:,2))
 
-%% ANALYSIS 4.12 (CONTROL FOR ABOVE, MAIN MAIN)
+
+%% ANALYSIS 4.11 (MAIN, PLOTTING PGS ON LOSS IN HG DECODING PERFORMANCE)
+% plotting the effect pgs on loss in hg decoding performance
+
+% z>0
+[z0c z0pc] = get_percent_decrease_waves_hgDecodingAcc;
+
+% z>0.5
+[z05c z05pc] = get_percent_decrease_waves_hgDecodingAcc_05;
+
+% z>1
+[z1c z1pc] = get_percent_decrease_waves_hgDecodingAcc_1;
+
+figure;
+h=hline(0,'--r');
+h.LineWidth=1;
+boxplot([z0pc(:) z05pc(:) z1pc(:)]*100,'Symbol', '')
+xticks(1:3)
+xticklabels({'z>0' ,'z>0.5','z>1'})
+xlabel('Phase gradient stability metric')
+ylabel('% change in hG decoding acc.')
+h=hline(0,'--r');
+h.LineWidth=1;
+plot_beautify
+ylim([-60 10])
+
+figure;
+data = [z0pc(:) z05pc(:) z1pc(:)]*100;
+boxchart(data, 'MarkerStyle', 'none')
+xticklabels({'z>0' ,'z>0.5','z>1'})
+xlabel('Phase gradient stability metric')
+ylabel('% change in hG decoding acc.')
+plot_beautify
+yline(0, 'r--', 'LineWidth', 1.0)
+ylim([-60 10])
+
+
+%% ANALYSIS 4.12 (CONTROL FOR WAVE VS NON WAVE HG DECODING PERF, MAIN MAIN)
 % build a classifer across days looking at decoding performance in hg
 % during wave vs. non wave epochs
 
@@ -2594,11 +2631,16 @@ elseif strcmp(subj,'B3')
     bad_ch=[];
 end
 
+
+condn_data_wave_og_main = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+condn_data_nonwave_og_main = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 boot=[];
-condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
-condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
-for iter=44:200
-    disp(['bootstrap iteration of ' num2str(iter)])
+iterations=5;
+for iter=11:30
+    disp(['bootstrap iteration  ' num2str(iter)])
+    condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+    condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+
 
     condn_data_wave=[];
     condn_data_nonwave=[];
@@ -2620,23 +2662,23 @@ for iter=44:200
 
     [acc_wave,train_permutations,acc_bin_wave,bino_pdf,...
         bino_pdf_chance,del_iter_wave,del_mean_wave] = ...
-        accuracy_imagined_data(condn_data_wave, 1);
+        accuracy_imagined_data(condn_data_wave, iterations);
     acc_wave = squeeze(mean(acc_wave,1));
 
     [acc_nonwave,train_permutations,acc_bin_nonwave,bino_pdf,...
         bino_pdf_chance,del_iter_nonwave,del_mean_nonwave] = ...
-        accuracy_imagined_data(condn_data_nonwave, 1);
+        accuracy_imagined_data(condn_data_nonwave, iterations);
     acc_nonwave = squeeze(mean(acc_nonwave,1));
 
-    boot(iter) = mean(diag(acc_nonwave)) - mean(diag(acc_wave));
+    boot(iter) = mean(diag(acc_nonwave)) - mean(diag(acc_wave))
 
-    boot_MLP_hG_wave_nonwave_B3 = boot;
-    save boot_MLP_hG_wave_nonwave_B3 boot_MLP_hG_wave_nonwave_B3 -v7.3
+    boot_MLP_hG_wave_nonwave_B3_new = boot;
+    save boot_MLP_hG_wave_nonwave_B3_new boot_MLP_hG_wave_nonwave_B3_new -v7.3
 
     % test hypothesis
-    [pval1,pval2] = test_hG_wave_nonwave_dec_acc(boot,subj);
-    fprintf('Pval for abs: %.4f, pval for full: %.4f, at iteration %d \n',...
-        pval1,pval2,iter);
+    % [pval1,pval2] = test_hG_wave_nonwave_dec_acc(boot,subj);
+    % fprintf('Pval for abs: %.4f, pval for full: %.4f, at iteration %d \n',...
+    %     pval1,pval2,iter);
 end
 
 
@@ -2707,6 +2749,34 @@ vline(stat)
 
 % v2 -> using smoothed hG in trialdata, all time points (not just during
 % correct decodes)
+
+
+%%% (IMPT) now running across different subsamples of duration matching
+res_overall=[];
+iterations=5;
+for iter=1:10
+
+    disp(['Processing iter ' num2str(iter)])
+    condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+    condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+
+    [acc_wave,train_permutations,acc_bin_wave,bino_pdf,...
+        bino_pdf_chance,del_iter_wave,del_mean_wave] = ...
+        accuracy_imagined_data(condn_data_wave_og, iterations);
+    acc_wave = squeeze(mean(acc_wave,1));
+
+    [acc_nonwave,train_permutations,acc_bin_nonwave,bino_pdf,...
+        bino_pdf_chance,del_iter_nonwave,del_mean_nonwave] = ...
+        accuracy_imagined_data(condn_data_nonwave_og, iterations);
+    acc_nonwave = squeeze(mean(acc_nonwave,1));
+
+     res_overall(iter) = 100*(mean(diag(acc_nonwave)) - mean(diag(acc_wave)))
+
+
+     res_overall_B3_arrow_repeatedDurationMatch = res_overall;
+     save res_overall_B3_arrow_repeatedDurationMatch res_overall_B3_arrow_repeatedDurationMatch -v7.3
+
+end
 
 
 %% ANALYSIS 4.5 WITHIN DAY VERSION OF ABOVE
