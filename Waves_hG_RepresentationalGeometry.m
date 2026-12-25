@@ -29,7 +29,7 @@ clear;
 clc
 addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_TravelingWaves/'))
 addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_HighDim/'))
-subj ='B3';
+subj ='B1';
 %parpool('threads')
 
 if strcmp(subj,'B1')
@@ -2634,9 +2634,10 @@ end
 
 condn_data_wave_og_main = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 condn_data_nonwave_og_main = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+
 boot=[];
 iterations=5;
-for iter=11:30
+for iter=1:30
     disp(['bootstrap iteration  ' num2str(iter)])
     condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
     condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
@@ -2672,8 +2673,8 @@ for iter=11:30
 
     boot(iter) = mean(diag(acc_nonwave)) - mean(diag(acc_wave))
 
-    boot_MLP_hG_wave_nonwave_B3_new = boot;
-    save boot_MLP_hG_wave_nonwave_B3_new boot_MLP_hG_wave_nonwave_B3_new -v7.3
+    boot_MLP_hG_wave_nonwave_B1_new = boot;
+    save boot_MLP_hG_wave_nonwave_B1_new boot_MLP_hG_wave_nonwave_B1_new -v7.3
 
     % test hypothesis
     % [pval1,pval2] = test_hG_wave_nonwave_dec_acc(boot,subj);
@@ -2754,7 +2755,7 @@ vline(stat)
 %%% (IMPT) now running across different subsamples of duration matching
 res_overall=[];
 iterations=5;
-for iter=1:10
+for iter=2:10
 
     disp(['Processing iter ' num2str(iter)])
     condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
@@ -2773,8 +2774,8 @@ for iter=1:10
      res_overall(iter) = 100*(mean(diag(acc_nonwave)) - mean(diag(acc_wave)))
 
 
-     res_overall_B3_arrow_repeatedDurationMatch = res_overall;
-     save res_overall_B3_arrow_repeatedDurationMatch res_overall_B3_arrow_repeatedDurationMatch -v7.3
+     res_overall_B1_arrow_repeatedDurationMatch = res_overall;
+     save res_overall_B1_arrow_repeatedDurationMatch res_overall_B1_arrow_repeatedDurationMatch -v7.3
 
 end
 
