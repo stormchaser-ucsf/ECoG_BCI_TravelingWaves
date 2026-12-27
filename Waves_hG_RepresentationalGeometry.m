@@ -2632,6 +2632,110 @@ elseif strcmp(subj,'B3')
 end
 
 
+%%%% GET THE ACTUAL TEST STATISTIC
+stat=[];
+iterations=5;
+for iter = 1:10
+    fprintf('Processing  loop %d \n',iter)
+
+    % random duration matching
+    condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+    condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+  
+
+    % 5 fold CV random split of trials
+    [acc_wave,train_permutations,acc_bin_wave,bino_pdf,...
+        bino_pdf_chance,del_iter_wave,del_mean_wave] = ...
+        accuracy_imagined_data(condn_data_wave_og, iterations);
+    acc_wave = squeeze(mean(acc_wave,1));
+
+    [acc_nonwave,train_permutations,acc_bin_nonwave,bino_pdf,...
+        bino_pdf_chance,del_iter_nonwave,del_mean_nonwave] = ...
+        accuracy_imagined_data(condn_data_nonwave_og, iterations);
+    acc_nonwave = squeeze(mean(acc_nonwave,1));
+
+    % average results from CV
+    stat(iter) = mean(diag(acc_nonwave)) - mean(diag(acc_wave))
+
+    % store
+    save TrueStatistic_boot_main_Participant_B1 stat -v7.3
+
+end
+
+mean(stat)
+
+%%%% TRUE NULL HYPOTHESIS
+% step 1: shuffle labels between waves and nonwaves within a trial and keep
+% indices
+% step 2: random duration matching, 10 times, and then each time apply
+% swapped indices
+% step 3: 5 fold CV for waves and nonwaves seperately for each random
+% duration matching
+% step 4: average the difference between waves and nonwaves decoding
+% performance
+% step 5: repeat steps 1 and 4 30 times
+% step 6: generate gaussian distribution, get approx. p value. 
+
+condn_data_wave_og_main = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+condn_data_nonwave_og_main = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+boot_main=[];
+for iter = 2:5
+    tic
+    % shuffling indices
+    labels = rand(length(condn_data_wave_og_main),1);
+    labels(labels<=0.5) = 0;
+    labels(labels~=0) = 1;
+    iterations = 5;
+    boot=[];
+    for inner_loop = 1:10
+        fprintf('Processing inner loop %d of overall iterations %d\n',inner_loop,iter)
+
+        % random duration matching
+        condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+        condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+        
+        % enforce label swapping
+        condn_data_wave=[];
+        condn_data_nonwave=[];
+        for i=1:length(labels)
+            if labels(i)>=0.5 % flip labels              
+                tmp_wave = condn_data_wave_og(i).neural ;
+                tmp_nonwave = condn_data_nonwave_og(i).neural ;
+                condn_data_wave(i).neural  = tmp_nonwave;
+                condn_data_nonwave(i).neural  = tmp_wave;
+                condn_data_wave(i).targetID = condn_data_wave_og(i).targetID;
+                condn_data_nonwave(i).targetID = condn_data_nonwave_og(i).targetID;
+            else
+                condn_data_wave(i).neural = condn_data_wave_og(i).neural;
+                condn_data_wave(i).targetID = condn_data_wave_og(i).targetID;
+                condn_data_nonwave(i).neural = condn_data_nonwave_og(i).neural;
+                condn_data_nonwave(i).targetID = condn_data_nonwave_og(i).targetID;
+            end
+        end
+
+        % 5 fold CV random split of trials
+        [acc_wave,train_permutations,acc_bin_wave,bino_pdf,...
+            bino_pdf_chance,del_iter_wave,del_mean_wave] = ...
+            accuracy_imagined_data(condn_data_wave, iterations);
+        acc_wave = squeeze(mean(acc_wave,1));
+
+        [acc_nonwave,train_permutations,acc_bin_nonwave,bino_pdf,...
+            bino_pdf_chance,del_iter_nonwave,del_mean_nonwave] = ...
+            accuracy_imagined_data(condn_data_nonwave, iterations);
+        acc_nonwave = squeeze(mean(acc_nonwave,1));
+
+        % average results from CV
+        boot(inner_loop) = mean(diag(acc_nonwave)) - mean(diag(acc_wave));
+
+        % store
+        save boot_stats_main_Participant_B1 boot_main boot -v7.3
+    end
+    boot_main(iter) = mean(boot);
+    save boot_stats_main_Participant_B1 boot_main boot -v7.3
+    toc   
+end
+
+
 condn_data_wave_og_main = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 condn_data_nonwave_og_main = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 
@@ -2755,29 +2859,55 @@ vline(stat)
 %%% (IMPT) now running across different subsamples of duration matching
 res_overall=[];
 iterations=5;
-for iter=2:10
+for iter=1:3
 
     disp(['Processing iter ' num2str(iter)])
     condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
     condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
-
     [acc_wave,train_permutations,acc_bin_wave,bino_pdf,...
         bino_pdf_chance,del_iter_wave,del_mean_wave] = ...
         accuracy_imagined_data(condn_data_wave_og, iterations);
     acc_wave = squeeze(mean(acc_wave,1));
-
     [acc_nonwave,train_permutations,acc_bin_nonwave,bino_pdf,...
         bino_pdf_chance,del_iter_nonwave,del_mean_nonwave] = ...
         accuracy_imagined_data(condn_data_nonwave_og, iterations);
     acc_nonwave = squeeze(mean(acc_nonwave,1));
-
      res_overall(iter) = 100*(mean(diag(acc_nonwave)) - mean(diag(acc_wave)))
 
 
-     res_overall_B1_arrow_repeatedDurationMatch = res_overall;
-     save res_overall_B1_arrow_repeatedDurationMatch res_overall_B1_arrow_repeatedDurationMatch -v7.3
+     % res_overall_B1_arrow_repeatedDurationMatch = res_overall;
+     % save res_overall_B1_arrow_repeatedDurationMatch res_overall_B1_arrow_repeatedDurationMatch -v7.3
 
 end
+
+%%%% GET THE ACTUAL TEST STATISTIC
+stat=[];
+iterations=5;
+for iter = 1:3
+    fprintf('Processing  loop %d \n',iter)
+
+    % random duration matching
+    condn_data_wave_og = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+    condn_data_nonwave_og = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
+    % 5 fold CV random split of trials
+    [acc_wave,train_permutations,acc_bin_wave,bino_pdf,...
+        bino_pdf_chance,del_iter_wave,del_mean_wave] = ...
+        accuracy_imagined_data(condn_data_wave_og, iterations);
+    acc_wave = squeeze(mean(acc_wave,1));
+    [acc_nonwave,train_permutations,acc_bin_nonwave,bino_pdf,...
+        bino_pdf_chance,del_iter_nonwave,del_mean_nonwave] = ...
+        accuracy_imagined_data(condn_data_nonwave_og, iterations);
+    acc_nonwave = squeeze(mean(acc_nonwave,1));
+    % average results from CV
+    stat(iter) = mean(diag(acc_nonwave)) - mean(diag(acc_wave))
+
+    % store
+    save TrueStatistic_boot_main_Participant_B1 stat -v7.3
+
+end
+
+mean(stat)
+
 
 
 %% ANALYSIS 4.5 WITHIN DAY VERSION OF ABOVE
