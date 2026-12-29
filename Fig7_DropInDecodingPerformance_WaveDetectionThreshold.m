@@ -240,7 +240,7 @@ end
 res_overall=[];
 acc_wave_overall=[];
 acc_nonwave_overall=[];
-for iter=1:5
+for iter=3:5
 
     % 1 random duration matching
     condn_data_wave_og = get_condn_data_wave_B3(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
@@ -271,8 +271,9 @@ for iter=1:5
 
 end
 
-%load('B6_Decoding_hG_Res_Waves_Zthresh_1.mat')
+load('B3_Decoding_hG_Res_Waves_Zthresh_pt5.mat')
 res=squeeze(mean(res_overall,3));
+mean(res(:,2) - res(:,1))
 [mean(res)   mean((res(:,2) - res(:,1))./res(:,1))]
 
 
