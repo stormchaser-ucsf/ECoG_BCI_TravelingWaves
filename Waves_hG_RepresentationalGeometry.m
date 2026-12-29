@@ -29,7 +29,7 @@ clear;
 clc
 addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_TravelingWaves/'))
 addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_HighDim/'))
-subj ='B1';
+subj ='B6';
 %parpool('threads')
 
 if strcmp(subj,'B1')
@@ -2093,7 +2093,7 @@ signrank(res(:,1),res(:,2))
 title('Bin Level Acc.')
 
 
-save B6_TopWaves_Zthresh_Pt5_hg_wave_nonwave_MLP_3DArrow_CL_AllData_v5_AllFolders acc_nonwave acc_bin_nonwave acc_wave acc_bin_wave -v7.3
+save B6_TopWaves_Zthresh_1_hg_wave_nonwave_MLP_3DArrow_CL_AllData_v5_AllFolders acc_nonwave acc_bin_nonwave acc_wave acc_bin_wave -v7.3
 
 %save hg_wave_nonwave_MLP_3DArrow_CL_AllData_v5_AllFolders acc_nonwave acc_bin_nonwave acc_wave acc_bin_wave -v7.3
 
@@ -2566,7 +2566,7 @@ ylim([0.45 0.625])
 signrank(res_bin(:,1),res_bin(:,2))
 
 
-%% ANALYSIS 4.11 (MAIN, PLOTTING PGS ON LOSS IN HG DECODING PERFORMANCE)
+%% ANALYSIS 4.11 (MAIN, PLOTTING PGS Z SCORE ON LOSS IN HG DECODING PERFORMANCE)
 % plotting the effect pgs on loss in hg decoding performance
 
 % z>0
@@ -2601,6 +2601,41 @@ plot_beautify
 yline(0, 'r--', 'LineWidth', 1.0)
 ylim([-60 10])
 
+% PLOTTING INDIVIDUAL PARTICIPANTS AND REGRESSION LINES AND DOING LME
+figure;
+hold on
+xlim([0.5 3.5])
+m = mean(z0pc)*100;
+s = std(z0pc)/sqrt(size(z0pc,1))*100;
+idx = 1 + randn(3,1)*0.1;
+col = {'b','r','k'};%b1,b3,b6
+for i=1:length(col)
+    plot(idx(i),m(i),'.','Color',col{i},'MarkerSize',20);
+    errorbar(idx(i),m(i),s(i),'Color',col{i},'MarkerFaceColor',col{i})
+end
+
+m = mean(z05pc)*100;
+s = std(z05pc)/sqrt(size(z05pc,1))*100;
+idx = 2 + randn(3,1)*0.1;
+col = {'b','r','k'};%b1,b3,b6
+for i=1:length(col)
+    plot(idx(i),m(i),'.','Color',col{i},'MarkerSize',20);
+    errorbar(idx(i),m(i),s(i),'Color',col{i},'MarkerFaceColor',col{i})
+end
+
+m = mean(z1pc)*100;
+s = std(z1pc)/sqrt(size(z1pc,1))*100;
+idx = 3 + randn(3,1)*0.1;
+col = {'b','r','k'};%b1,b3,b6
+for i=1:length(col)
+    plot(idx(i),m(i),'.','Color',col{i},'MarkerSize',20);
+    errorbar(idx(i),m(i),s(i),'Color',col{i},'MarkerFaceColor',col{i})
+end
+
+hline(0,'--r')
+xticks(1:3)
+xticklabels({'z>0','z>0.5','z>1'})
+plot_beautify
 
 %% ANALYSIS 4.12 (CONTROL FOR WAVE VS NON WAVE HG DECODING PERF, MAIN MAIN)
 % build a classifer across days looking at decoding performance in hg

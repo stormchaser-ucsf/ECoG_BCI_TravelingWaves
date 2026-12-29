@@ -1,5 +1,9 @@
 function [stats,stats_hg] = planar_waves_stats(files,d2,...
-    hilbert_flag,ecog_grid,grid_layout,elecmatrix,bpFilt,d1,cl_chk)
+    hilbert_flag,ecog_grid,grid_layout,elecmatrix,bpFilt,d1,cl_chk,zthresh)
+
+if nargin<10
+    zthresh=0;
+end
 
 good_ch=ones(256,1);
 good_ch([108 113 118])=0;
@@ -175,28 +179,12 @@ for ii=1:length(files)
         % hold on
         % plot(zscore(stab_local))
         
-        stats(kk).stab = stab;
-        stats(kk).vec_field = planar_val_time;        
-        stats(kk).target_id = TrialData.TargetID;
-
-        %%%%% SAVE TRIAL PERFORMANCE
-        if cl_chk==1
-            click_state = TrialData.FilteredClickerState(TrialData.FilteredClickerState>0);
-            if mode(click_state) == TrialData.TargetID
-                stats(kk).accuracy=1;
-            else
-                stats(kk).accuracy=0;
-            end
-            stats(kk).output=output;
-        else
-            stats(kk).output=0;
-            stats(kk).accuracy=NaN;
-        end
+      
 
         %%%%% STABILITY AND WAVE DETECTION 
         % look 300 after start of state 2
         stab1 = zscore(stab(15:end));
-        [out,st,stp] = wave_stability_detect(stab1,0.5);
+        [out,st,stp] = wave_stability_detect(stab1,zthresh);
         st = st+14;
         stp = stp+14;
 
@@ -223,6 +211,25 @@ for ii=1:length(files)
         %%%% acc is correct (new)
 
         if ~isempty(out)
+
+            stats(kk).stab = stab;
+            stats(kk).vec_field = planar_val_time;        
+            stats(kk).target_id = TrialData.TargetID;
+
+            %%%%% SAVE TRIAL PERFORMANCE
+            if cl_chk==1
+                click_state = TrialData.FilteredClickerState(TrialData.FilteredClickerState>0);
+                if mode(click_state) == TrialData.TargetID
+                    stats(kk).accuracy=1;
+                else
+                    stats(kk).accuracy=0;
+                end
+                stats(kk).output=output;
+            else
+                stats(kk).output=0;
+                stats(kk).accuracy=NaN;
+            end
+            
             tmp={};tmp_mu={};tmp_hg_mu={};tmp_wave_stab={};
             tmp_delta={};tmp_hg_delta={};
             for k=1:length(st)
