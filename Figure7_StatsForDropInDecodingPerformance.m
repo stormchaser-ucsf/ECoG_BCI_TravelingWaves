@@ -158,7 +158,7 @@ x = linspace(min([null_dist; true_stat]) - sd_null, ...
 plot(x, normpdf(x, mu_null, sd_null), ...
     'k', 'LineWidth', 2);
 xline(true_stat, 'r', 'LineWidth', 2);
-xline(0, '--k');
+xline(mu_null, '--k');
 xlabel('Wave - nonwave decoding accuracy');
 ylabel('Probability density');
 title(sprintf('Gaussian p = %.4g', p_gauss));
