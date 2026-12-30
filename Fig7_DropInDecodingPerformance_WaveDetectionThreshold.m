@@ -105,8 +105,9 @@ for iter=1:5
 
 end
 
-load('B1_Decoding_hG_Res_Waves_Zthresh_1.mat')
+load('B1_Decoding_hG_Res_Waves_Zthresh_0.mat')
 res=squeeze(mean(res_overall,3));
+mean(res(:,2) - res(:,1))
 [mean(res)   mean((res(:,2) - res(:,1))./res(:,1))]
 
 %% B6 arrow
@@ -189,6 +190,7 @@ end
 
 load('B6_Decoding_hG_Res_Waves_Zthresh_1.mat')
 res=squeeze(mean(res_overall,3));
+mean(res(:,2) - res(:,1))
 [mean(res)   mean((res(:,2) - res(:,1))./res(:,1))]
 
 
@@ -220,7 +222,7 @@ close all
 
 %%%%% z>pt5 or z>1
 %get the data
-zthresh=1;
+zthresh=0;
 filename = run_preprocess_code_B3(zthresh,session_data,pwd,root_path,d2,ecog_grid,grid_layout,...
     elecmatrix,bpFilt,d1);
 disp(filename)
@@ -240,14 +242,14 @@ end
 res_overall=[];
 acc_wave_overall=[];
 acc_nonwave_overall=[];
-for iter=3:5
+iterations=10;
+for iter=1:5
 
     % 1 random duration matching
     condn_data_wave_og = get_condn_data_wave_B3(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
     condn_data_nonwave_og = get_condn_data_nonwave_B3(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 
-    % n CV random split of trials
-    iterations=10;
+    % n CV random split of trials   
     [acc_wave,train_permutations,acc_bin_wave,bino_pdf,...
         bino_pdf_chance,del_iter_wave,del_mean_wave] = ...
         accuracy_imagined_data(condn_data_wave_og, iterations);
@@ -271,11 +273,13 @@ for iter=3:5
 
 end
 
-load('B3_Decoding_hG_Res_Waves_Zthresh_pt5.mat')
+%load('B3_Decoding_hG_Res_Waves_Zthresh_pt5.mat')
 res=squeeze(mean(res_overall,3));
 mean(res(:,2) - res(:,1))
 [mean(res)   mean((res(:,2) - res(:,1))./res(:,1))]
 
+
+%%%%% STATS FOR THE FIGURE FOR DROP IN DECODING PERFORMANCE FOR Z=0
 
 
 
