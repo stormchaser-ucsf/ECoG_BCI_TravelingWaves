@@ -1,3 +1,10 @@
+%% init
+clear
+clc
+addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_TravelingWaves/'))
+addpath(genpath('/home/user/Documents/Repositories/ECoG_BCI_HighDim/'))
+disp('init done')
+
 %% B3 arrow
 
 clear
@@ -52,7 +59,7 @@ condn_data_wave_og_main = get_condn_data_wave_B3(stats_cl_hg_days,stats_cl_days,
 condn_data_nonwave_og_main = get_condn_data_nonwave_B3(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 boot_main=[];
 iterations = 5;
-for iter = 19:30    
+for iter = 20:30    
     % shuffling indices
     labels = rand(length(condn_data_wave_og_main),1);
     labels(labels<=0.5) = 0;
@@ -224,7 +231,7 @@ condn_data_wave_og_main = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad
 condn_data_nonwave_og_main = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 boot_main=[];
 iterations = 5;
-for iter = 1:30    
+for iter = 9:30    
     % shuffling indices
     labels = rand(length(condn_data_wave_og_main),1);
     labels(labels<=0.5) = 0;
@@ -289,7 +296,7 @@ x = linspace(mu_null - 5*sd_null, ...
     mu_null + 5*sd_null, 1000);
 y = pdf(pd, x);
 figure;
-histogram(null_dist, 'Normalization', 'pdf');
+histogram(null_dist, 10,'Normalization', 'pdf');
 hold on;
 plot(x, y, 'k', 'LineWidth', 2);
 xlabel('Difference in HG decoding accuracy');
@@ -315,7 +322,7 @@ fprintf('Two-sided p: %.6g\n', p_gauss_two);
 
 N = length(null_dist);
 obs = mean(stat);
-t = (obs - mu_null)/(std_null*sqrt(1 + 1/N));
+t = (obs - mu_null)/(sd_null*sqrt(1 + 1/N));
 p_t = tcdf(t,N-1);
 p_t_two = 2*tcdf(-abs(t),N-1);
 fprintf('Two-sided p from t-test: %.6g\n', p_t_two );
@@ -331,11 +338,10 @@ x = linspace(min([null_dist; true_stat]) - sd_null, ...
 plot(x, normpdf(x, mu_null, sd_null), ...
     'k', 'LineWidth', 2);
 xline(true_stat, 'r', 'LineWidth', 2);
-xline(0, '--k');
+xline(mu_null, '--k');
 xlabel('Wave - nonwave decoding accuracy');
 ylabel('Probability density');
-title(sprintf('Gaussian p = %.4g, Permutation p = %.4g', ...
-    p_gauss, p_perm));
+title(sprintf('Gaussian p = %.4g', p_gauss));
 set(gca, 'FontName', 'Arial', 'FontSize', 12);
 box off;
 
