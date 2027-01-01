@@ -224,6 +224,7 @@ end
 
 mean(stat)*100
 
+%save TrueStatistic_boot_main_Participant_B1_New_bkup stat -v7.3
 
 %%%%% GET THE NULL DISTRIBUTION - 30 SAMPLES AND THEN GENERATE GAUSSIAN
 %%%%% to obtain pval
@@ -231,7 +232,7 @@ condn_data_wave_og_main = get_condn_data_wave(stats_cl_hg_days,stats_cl_days,bad
 condn_data_nonwave_og_main = get_condn_data_nonwave(stats_cl_hg_days,stats_cl_days,bad_ch,num_targets);
 boot_main=[];
 iterations = 5;
-for iter = 9:30    
+for iter = 24:30    
     % shuffling indices
     labels = rand(length(condn_data_wave_og_main),1);
     labels(labels<=0.5) = 0;
@@ -302,6 +303,7 @@ plot(x, y, 'k', 'LineWidth', 2);
 xlabel('Difference in HG decoding accuracy');
 ylabel('Probability density');
 box off;
+vline(mean(stat))
 
 %%% pval
 % True observed statistic
