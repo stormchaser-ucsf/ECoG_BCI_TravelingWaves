@@ -354,7 +354,7 @@ skewness(null_dist)
 kurtosis(null_dist)
 
 %% B6 arrow
-
+%%% IMPORTANT, DONT DO SMOOTHING HERE
 clear
 root_path='/media/user/Data/ecog_data/ECoG BCI/GangulyServer/Multistate B6';
 cd(root_path)
